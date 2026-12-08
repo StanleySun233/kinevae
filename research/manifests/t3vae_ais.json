@@ -1,0 +1,32 @@
+{
+  "method": "t3VAE",
+  "reference": "Kim et al., ICLR 2024",
+  "title": "t3-Variational Autoencoder: Learning Heavy-tailed Data with Student's t and Power Divergence",
+  "paper": "https://proceedings.iclr.cc/paper_files/paper/2024/file/5526c73e3ff4f2a34009e13d15f52fcb-Paper-Conference.pdf",
+  "official_repository": "https://github.com/Mincheol2/t3VAE",
+  "upstream_commit_inspected": "ea4fa086ea458c9cad16317383116538047fbdff",
+  "implementation": "paper-based conditional AIS adaptation, not a reported forecasting model in the original paper",
+  "retained_equations": {
+    "encoder": "Equation 16, shared chi-square t reparameterization with df nu+n",
+    "objective": "Equation 18 gamma-power reconstruction and regularization",
+    "generation_prior": "Equation 19 and Algorithm 1 alternative prior p*, rather than the synthetic repository's unadjusted prior",
+    "decoder": "Equation 15 multivariate t with latent-dependent scale"
+  },
+  "adaptations": {
+    "conditioning": "GRU encoding AIS history, masks and inter-message intervals; context concatenated to posterior and decoder",
+    "coordinate_unit_m": 100,
+    "n_dim": 60,
+    "latent_dim": 32,
+    "nu": 5,
+    "reconstruction_sigma": 0.1,
+    "invalid_targets": "zeroed before posterior encoding; masks encoded; excluded from reconstruction loss",
+    "likelihood": "Gaussian scale-mixture Monte Carlo over latent and shared decoder precision, preserving multivariate Student-t dependence"
+  },
+  "training_windows": 100000,
+  "validation_windows": 4096,
+  "test_windows": 4096,
+  "updates": 1000,
+  "predictive_samples": 128,
+  "checkpoint_selection": "validation energy score",
+  "formal_results": "research/artifacts/literature_expansion_20260918/t3vae/summary.json"
+}

@@ -1,0 +1,30 @@
+{
+  "method": "TARFVAE",
+  "reference": "NeurIPS 2025",
+  "title": "TARFVAE: Efficient One-Step Generative Time Series Forecasting via TARFLOW based VAE",
+  "publication": "https://papers.nips.cc/paper_files/paper/2025/hash/9e0eac8702d96f2a3953ed7cfb59ed8e-Abstract-Conference.html",
+  "official_repository": "https://github.com/Gavine77/TARFVAE",
+  "upstream_commit": "a7768dd0e52f3132bb34236234ebe00a1b47e09d",
+  "license": "No top-level license found; upstream attribution retained; no additional license granted",
+  "implementation": "official conditional prior, posterior flow, MLP encoders and latent-conditioned decoder",
+  "adaptations": {
+    "history_steps": 60,
+    "future_steps": 30,
+    "coordinate_unit_m": 100,
+    "channels": "two position variables and one known relative-time covariate",
+    "network": "official ETTh1 dimensions: model 512, latent 128, flow 128, two flow blocks, four MLP blocks",
+    "invalid_targets": "zeroed before posterior encoding and excluded from reconstruction loss",
+    "missing_history": "causal forward fill",
+    "attention": "shared identical FullAttention and AttentionLayer implementation already vendored for COFE",
+    "prediction": "all prior-decoded paths retained; common protocol uses their mean, not the upstream sample median",
+    "NLL": "not reported; official predictive sampler returns decoded paths without observation noise"
+  },
+  "training_windows": 100000,
+  "validation_windows": 4096,
+  "test_windows": 4096,
+  "updates": 1000,
+  "learning_rate": 0.001,
+  "predictive_samples": 128,
+  "checkpoint_selection": "validation energy score",
+  "formal_results": "research/artifacts/literature_expansion_20260918/tarfvae/summary.json"
+}

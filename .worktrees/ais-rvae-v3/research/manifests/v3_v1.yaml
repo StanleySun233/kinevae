@@ -1,0 +1,135 @@
+schema_version: 1
+scene: icassp_ais_rvae_v3
+artifacts:
+  root: research/artifacts/icassp_ais_rvae_v3
+  required: [status.json, lineage.json, training.json, result.json, gpu.csv]
+data:
+  cache: data/processed/windows_60x30_v1.pt
+  canonical_cache: /mnt/hdd1/HOME_DIR/sijin/workspace/mvae/data/processed/windows_60x30_v1.pt
+  cache_sha256: 854f8ad24082d37676d482b84e9f13bd09100c311b71a8e7dcb7b3df741b2fe6
+  tensor_cache_only: true
+  raw_json_scan: prohibited
+  fixed_subsets: true
+  selection_seed: 20260918
+  train_windows: 100000
+  validation_windows: 4096
+  test_windows: 4096
+model:
+  history_dim: 128
+  latent_dim: 16
+  horizon: 30
+  filter_hidden_size: 64
+  acceleration_scale_m_per_s2: 0.0005673074047081172
+training:
+  optimizer: AdamW
+  batch_size: 256
+  maximum_steps: 1000
+  maximum_epochs: 100
+  validation_samples: 128
+  maximum_validation_batches: 16
+  workers: 4
+  seed: 17
+  seed_role: lineage_and_replay_only
+  training_runs_per_model_per_condition: 1
+  repeated_training_runs: false
+  multi_seed_means_or_standard_deviations: prohibited
+models:
+  first_stage: [ais_rvae_v3, ais_rvae_v3_binary, ais_rvae_v3_global, ais_rvae_v3_filter, ais_rvae_v3_oracle]
+  evaluation_controls:
+    learned: [gru_cvae, student_t, ais_rvae]
+    nonlearned: [adaptive_filter]
+experiments:
+  - id: bounded_v1
+    kind: formal
+    split: test
+  - id: v3_smoke
+    kind: engineering_smoke
+    split: test
+    settings:
+      maximum_steps: 20
+      train_windows: 4096
+      validation_windows: 1024
+      test_windows: 1024
+evaluation:
+  predictive_samples: 128
+  prediction_seed: 20260916
+  convergence_samples: 512
+  convergence_subset_windows: 2048
+  convergence_subset_stratification: [region, corruption_family, severity]
+  bootstrap_replicates: 10000
+  experiments:
+    - id: bounded_v1
+      kind: formal
+      source_experiments: [bounded_v1, corrected_controls_v1]
+    - id: v3_smoke
+      kind: engineering_smoke
+      test_windows: 1024
+      predictive_samples: 128
+      source_experiments: [v3_smoke]
+  blocks:
+    common_protocol:
+      conditions: [clean, position_10m, position_30m, sog_0.5kn, sog_1kn, cog_5deg, cog_10deg, timestamp_1s, timestamp_3s, random_dropout_0.1, random_dropout_0.2, block_dropout_0.1, block_dropout_0.2, joint_10m_0.257222mps_rho0.6, joint_30m_0.514444mps_rho0.6]
+    unseen_corruption:
+      conditions: [position_60m, position_100m, sog_2kn, sog_4kn, cog_20deg, cog_40deg, timestamp_5s, timestamp_10s, random_dropout_0.3, random_dropout_0.5, block_dropout_0.3, block_dropout_0.5, joint_60m_1.02889mps_rho0, joint_60m_1.02889mps_rho0.3, joint_60m_1.02889mps_rho0.6, joint_60m_1.02889mps_rho0.8, joint_100m_2.05778mps_rho0, joint_100m_2.05778mps_rho0.3, joint_100m_2.05778mps_rho0.6, joint_100m_2.05778mps_rho0.8]
+    natural_regimes:
+      conditions: [observed_gap, missing_channel, low_speed, turning]
+    temporal_region_slices:
+      conditions: [temporal_all, region_0, region_1, region_2, region_3, region_4, region_5, region_6, region_7]
+    mechanism_efficiency:
+      conditions: [full_router, binary_router, global_router, always_filter, oracle_router, shuffled_label, latent_use, attribution, calibration, efficiency]
+research_thresholds:
+  novelty:
+    full_over_binary_improvement_fraction: 0.02
+    full_over_binary_paired_interval_excludes_zero: true
+  router:
+    common_position_auroc_minimum: 0.80
+    common_velocity_auroc_minimum: 0.80
+    unseen_position_auroc_minimum: 0.75
+    unseen_velocity_auroc_minimum: 0.75
+  insight:
+    full_over_global_asymmetric_ade_improvement_fraction: 0.05
+    full_over_global_asymmetric_energy_score_improvement_fraction: 0.05
+    learned_oracle_routing_gain_recovery_fraction: 0.50
+    controlled_degradation_increases_state_uncertainty: true
+    motion_latent_must_remain_active: true
+    active_motion_units_minimum:
+      operation: maximum
+      lower_bound: 2
+      latent_dimension_fraction: 0.25
+      rounding: ceiling
+    decoder_z_sensitivity_retention_fraction: 0.80
+    endpoint_diversity_retention_fraction: 0.80
+    endpoint_diversity_max_energy_score_degradation_fraction: 0.05
+    simpler_matched_controls_do_not_reproduce_effect: true
+  performance:
+    clean_ade_max_degradation_fraction: 0.02
+    clean_energy_score_max_degradation_fraction: 0.02
+    unseen_macro_improvement_fraction: 0.05
+    unseen_noninferior_conditions_minimum: 16
+    unseen_condition_max_degradation_fraction: 0.10
+    natural_temporal_regional_macro_ade_and_energy_score_wins: true
+    populated_slice_win_fraction: 0.80
+    populated_slice_max_degradation_fraction: 0.10
+    failure_against_adaptive_filter_on_natural_or_transfer_removes_broad_claim: true
+    termination_rule_text: Failure of the full component router on both conditions terminates AIS-RVAE v3.
+    automatic_interpretation: unresolved
+likelihood_repair:
+  initial_scale_m: 10.0
+  applies_to: matched_probabilistic_neural_models
+  learned_from: training_objective_only
+  validation_or_test_recalibration: prohibited
+  previous_nll_and_coverage: superseded
+compute:
+  minimum_pytorch_version: "2.8"
+  physical_gpu_ids: [0, 1]
+  occupancy_check_before_every_run: true
+  interrupt_existing_processes: false
+  telemetry: [utilization, memory, power, temperature, active_processes]
+research_checkpoint_policy:
+  allowed_evidence: [experiment_performance, novelty, insight]
+  engineering_readiness_can_accept_or_reject: false
+result_eligibility:
+  superseded_metric_sets:
+    - artifact_root: research/artifacts/icassp_ais_rvae_v1/evaluation
+      metrics: [NLL, CoverageError80, CoverageError95]
+      table_eligible: false

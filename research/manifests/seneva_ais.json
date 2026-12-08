@@ -1,0 +1,32 @@
+{
+  "method": "SeNeVA",
+  "reference": "Lu et al., CVPR 2024",
+  "title": "Quantifying Uncertainty in Motion Prediction with Variational Bayesian Mixture",
+  "official_repository": "https://github.com/PurdueDigitalTwin/seneva",
+  "upstream_commit": "52e15eab26ee6ee647332a49d67777ca3af367ba",
+  "license": "MIT",
+  "implementation": "official Bayesian mixture generator, bidirectional recognition network, VectorNet motion subgraph and attention layers",
+  "adaptations": {
+    "history_steps": 60,
+    "future_steps": 30,
+    "coordinate_unit_m": 10,
+    "motion_channels": "AIS position, velocity, masks and relative observation age",
+    "scene_context": "one vessel per cached example; no HD map or neighboring-agent inputs",
+    "input_encoder": "official VectorNet motion subgraph and one two-head agent-attention layer; map cross-attention omitted because map inputs are unavailable",
+    "pooling": "equivalent native torch scatter reductions in place of torch-geometric pooling",
+    "mixture_components": 3,
+    "latent_state_width": 64,
+    "context_width": 128,
+    "training_schedule": "updates 1-400 unit-variance Bayesian fit; 401-800 variance fit; 801-1000 detached assignment proxy fit",
+    "invalid_targets": "causally filled for posterior features; unavailable displacement and latent terms masked",
+    "inference": "unfiltered probabilistic samples; no endpoint nonmaximum suppression or best-of-K filtering",
+    "likelihood": "Monte Carlo Gaussian mixture after marginalizing additive emission noise; shared cumulative emission draws retain temporal dependence"
+  },
+  "training_windows": 100000,
+  "validation_windows": 4096,
+  "test_windows": 4096,
+  "updates": 1000,
+  "predictive_samples": 128,
+  "checkpoint_selection": "validation energy score",
+  "formal_results": "research/artifacts/literature_expansion_20260918/seneva/summary.json"
+}

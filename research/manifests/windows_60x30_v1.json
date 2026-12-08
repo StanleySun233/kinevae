@@ -1,0 +1,101 @@
+{
+  "cache_path": "data/processed/windows_60x30_v1.pt",
+  "cache_sha256": "854f8ad24082d37676d482b84e9f13bd09100c311b71a8e7dcb7b3df741b2fe6",
+  "native_cache_path": "data/processed/ais_native_v1.pt",
+  "native_cache_sha256": "31f83110e3285654a9ca60cb910768128e233233232a8c315d4b4a557db321c1",
+  "schema_version": 1,
+  "split_window_counts": {
+    "test": 403716,
+    "train": 1380365,
+    "validation": 248681
+  },
+  "tensors": {
+    "cluster_indices": {
+      "dtype": "torch.int64",
+      "shape": [
+        2032762
+      ]
+    },
+    "context_features": {
+      "dtype": "torch.float32",
+      "shape": [
+        2032762,
+        60,
+        4
+      ]
+    },
+    "context_indices": {
+      "dtype": "torch.int64",
+      "shape": [
+        2032762,
+        60
+      ]
+    },
+    "context_times": {
+      "dtype": "torch.int64",
+      "shape": [
+        2032762,
+        60
+      ]
+    },
+    "example_ids": {
+      "dtype": "torch.int64",
+      "shape": [
+        2032762
+      ]
+    },
+    "file_indices": {
+      "dtype": "torch.int16",
+      "shape": [
+        2032762
+      ]
+    },
+    "query_offsets": {
+      "dtype": "torch.float32",
+      "shape": [
+        30
+      ]
+    },
+    "query_times": {
+      "dtype": "torch.int64",
+      "shape": [
+        2032762,
+        30
+      ]
+    },
+    "region_indices": {
+      "dtype": "torch.int16",
+      "shape": [
+        2032762
+      ]
+    },
+    "split_codes": {
+      "dtype": "torch.int8",
+      "shape": [
+        2032762
+      ]
+    },
+    "target_mask": {
+      "dtype": "torch.bool",
+      "shape": [
+        2032762,
+        30
+      ]
+    },
+    "targets": {
+      "dtype": "torch.float32",
+      "shape": [
+        2032762,
+        30,
+        2
+      ]
+    },
+    "track_indices": {
+      "dtype": "torch.int64",
+      "shape": [
+        2032762
+      ]
+    }
+  },
+  "valid_target_fraction": 0.9465672321698261
+}

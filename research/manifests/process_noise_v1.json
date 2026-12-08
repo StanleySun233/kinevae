@@ -1,0 +1,26 @@
+{
+  "component_center_m_per_s2": [
+    0.0,
+    0.0
+  ],
+  "component_scale_m_per_s2": [
+    0.00030611312831752,
+    0.0007415997097268701
+  ],
+  "estimator_split": "training_days_1_21_only",
+  "isotropic_scale_m_per_s2": 0.0005673074047081172,
+  "native_cache_path": "data/processed/ais_native_v1.pt",
+  "native_cache_sha256": "31f83110e3285654a9ca60cb910768128e233233232a8c315d4b4a557db321c1",
+  "sample_count": 16719665,
+  "schema_version": 1,
+  "sensitivity_multipliers": [
+    0.5,
+    1.0,
+    2.0
+  ],
+  "source": "native_unperturbed_reported_velocity",
+  "valid_delta_seconds": {
+    "maximum_inclusive": 30,
+    "minimum_exclusive": 0
+  }
+}

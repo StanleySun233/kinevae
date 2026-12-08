@@ -1,0 +1,29 @@
+{
+  "method": "SocialVAE",
+  "reference": "Xu, Hayet, and Karamouzas, ECCV 2022",
+  "doi": "10.1007/978-3-031-19772-7_30",
+  "official_repository": "https://github.com/xupei0610/SocialVAE",
+  "upstream_commit": "eb23cbae562bac2c2dcf0d81529e6ab2ac280962",
+  "license": "MIT",
+  "role": "classical trajectory VAE baseline; additional to the 2024-2026 quota",
+  "implementation": "official timewise latent model with AIS input adaptation",
+  "adaptations": {
+    "history_steps": 60,
+    "future_steps": 30,
+    "hidden_dimension": 128,
+    "coordinate_unit_m": 10,
+    "neighbors": "empty in the current single-vessel cache; social interaction evaluation pending",
+    "upstream_slice_fix": "s[L1:L2+L2] -> s[L1:L1+L2] for unequal history and forecast lengths",
+    "missing_observations": "causal forward fill",
+    "forecast_selection": "unfiltered prior samples; no best-of-K selection",
+    "NLL": "not reported: official decoder produces samples without an explicit observation density"
+  },
+  "training_windows": 100000,
+  "validation_windows": 4096,
+  "test_windows": 4096,
+  "updates": 1000,
+  "predictive_samples": 128,
+  "checkpoint_selection": "validation energy score",
+  "smoke_status": "completed; not a paper comparison result",
+  "formal_results": "research/artifacts/literature_expansion_20260918/socialvae/summary.json"
+}

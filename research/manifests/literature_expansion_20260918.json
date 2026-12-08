@@ -1,0 +1,53 @@
+{
+  "required_year_counts": {"2024": 2, "2025": 2, "2026": 1},
+  "classical_addition": "SocialVAE, ECCV 2022; does not count toward recent-year requirements",
+  "candidates": [
+    {
+      "method": "SeNeVA",
+      "year": 2024,
+      "venue": "CVPR",
+      "title": "Quantifying Uncertainty in Motion Prediction with Variational Bayesian Mixture",
+      "code": "https://github.com/PurdueDigitalTwin/seneva",
+      "local_source": "/tmp/mvae-seneva-official",
+      "status": "AIS experiment completed: research/artifacts/literature_expansion_20260918/seneva/summary.json"
+    },
+    {
+      "method": "t3VAE",
+      "year": 2024,
+      "venue": "ICLR",
+      "title": "t3-Variational Autoencoder: Learning Heavy-tailed Data with Student's t and Power Divergence",
+      "paper": "https://proceedings.iclr.cc/paper_files/paper/2024/file/5526c73e3ff4f2a34009e13d15f52fcb-Paper-Conference.pdf",
+      "code": "https://github.com/Mincheol2/t3VAE",
+      "local_source": "/tmp/mvae-t3vae-official",
+      "status": "AIS experiment completed: research/artifacts/literature_expansion_20260918/t3vae_extended/summary.json"
+    },
+    {
+      "method": "COFE",
+      "year": 2026,
+      "venue": "IJCAI",
+      "title": "Disentangling Coarse and Fine Latent Dynamics for Probabilistic Time Series Forecasting",
+      "authors": ["Changze Zhou", "Ruichu Cai", "Shengbin Nie", "Juntao Fang", "Jie Qiao", "Zijian Li"],
+      "pages": "5404-5412",
+      "doi": "10.24963/ijcai.2026/602",
+      "publication": "https://www.ijcai.org/proceedings/2026/602",
+      "paper": "https://www.ijcai.org/proceedings/2026/0602.pdf",
+      "code": "https://github.com/polars8948/COFE",
+      "local_source": "/tmp/mvae-cofe-official",
+      "status": "AIS experiment completed: research/artifacts/literature_expansion_20260918/cofe/summary.json"
+    }
+  ],
+  "existing_2025_candidates": [
+    {"method": "K2VAE", "venue": "ICML", "status": "official-source AIS experiment completed: research/artifacts/literature_expansion_20260918/k2vae_dynamic/summary.json"},
+    {"method": "Multiple Variational Kalman-GRU", "venue": "TAES", "status": "existing inspired-control results; full reproduction not established"}
+  ],
+  "completed_recent_runs": [
+    {"method": "t3VAE", "year": 2024, "artifact": "research/artifacts/literature_expansion_20260918/t3vae_extended/summary.json"},
+    {"method": "SeNeVA", "year": 2024, "artifact": "research/artifacts/literature_expansion_20260918/seneva/summary.json"},
+    {"method": "TARFVAE", "year": 2025, "artifact": "research/artifacts/literature_expansion_20260918/tarfvae/summary.json"},
+    {"method": "K2VAE", "year": 2025, "artifact": "research/artifacts/literature_expansion_20260918/k2vae_dynamic/summary.json"},
+    {"method": "COFE", "year": 2026, "artifact": "research/artifacts/literature_expansion_20260918/cofe/summary.json"}
+  ],
+  "completed_classical_runs": [
+    {"method": "SocialVAE", "year": 2022, "artifact": "research/artifacts/literature_expansion_20260918/socialvae_neighbors_scale1000/evaluation.json", "normalization_m": 1000.0, "neighbor_context": "same-timestamp vessels excluding the target track"}
+  ]
+}

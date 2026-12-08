@@ -1,0 +1,29 @@
+{
+  "method": "K2VAE",
+  "reference": "Wu et al., ICML 2025",
+  "title": "K2VAE: A Koopman-Kalman Enhanced Variational AutoEncoder for Probabilistic Time Series Forecasting",
+  "publication": "https://proceedings.mlr.press/v267/wu25w.html",
+  "official_repository": "https://github.com/decisionintelligence/K2VAE",
+  "upstream_commit": "19c602a8bcec87d2420ddf294c2ced0e7a82cb9b",
+  "license": "MIT",
+  "implementation": "official Koopman-Kalman VAE with public MLP, Transformer auxiliary network, full-covariance Kalman latent distribution, and RevIN",
+  "adaptations": {
+    "history_steps": 60,
+    "future_steps": 30,
+    "patch_length": 10,
+    "coordinate_unit_m": 1000,
+    "channels": "two local position variables",
+    "missing_history": "causal forward fill",
+    "invalid_targets": "zeroed before likelihood evaluation and excluded from target losses",
+    "prediction": "official prior draws and decoded Gaussian paths, retaining all samples",
+    "NLL": "reported from the decoded Gaussian-mixture density"
+  },
+  "training_windows": 100000,
+  "validation_windows": 4096,
+  "test_windows": 4096,
+  "updates": 1000,
+  "learning_rate": 0.001,
+  "predictive_samples": 128,
+  "checkpoint_selection": "validation energy score",
+  "formal_results": "research/artifacts/literature_expansion_20260918/k2vae_dynamic/summary.json"
+}

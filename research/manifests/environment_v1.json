@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-09-16T13:46:00+08:00",
+  "environment_name": "mvae",
+  "conda_executable": "/mnt/hdd1/HOME_DIR/sijin/miniconda3/bin/conda",
+  "environment_prefix": "/data/data1/HOME_DIR/sijin/miniconda3/envs/mvae",
+  "run_template": "/mnt/hdd1/HOME_DIR/sijin/miniconda3/bin/conda run -n mvae xxx.py",
+  "python": "3.11.16",
+  "pytorch": "2.8.0",
+  "pytorch_build": "cuda129_mkl_py311_h974e97e_302",
+  "cuda_runtime": "12.9",
+  "cudnn": "9.10.2.21",
+  "nvidia_driver": "595.84",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "pyyaml": "6.0.3",
+  "pytest": "9.1.1",
+  "cuda_available": true,
+  "visible_device_count": 2,
+  "visible_devices": [
+    "NVIDIA RTX PRO 5000 Blackwell",
+    "NVIDIA RTX PRO 5000 Blackwell"
+  ],
+  "physical_gpu_ids_approved": [0, 1],
+  "cuda_tensor_smoke_test": {
+    "device": "cuda:0",
+    "input": [2.0, 3.0],
+    "sum": 5.0,
+    "passed": true
+  },
+  "conda_explicit_spec_sha256": "10e21d75df6a6202f39642609b373047b4f5b75af7c90b96fe9df8e731d8c857",
+  "conda_list_json_sha256": "a5016126526a97fc18dde7e010d1a36a0b5d53a5cfeeb46c0f16ab6de3d856e2"
+}

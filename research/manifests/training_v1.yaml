@@ -1,0 +1,20 @@
+schema_version: 1
+optimizer: AdamW
+batch_size: 256
+maximum_epochs: 100
+patience_epochs: 10
+maximum_trials_per_learned_model: 8
+search_grid:
+  learning_rate: [0.0003, 0.001]
+  history_dim: [128, 256]
+  latent_dim: [8, 16]
+selection:
+  primary: validation_energy_score
+  clean_ade_max_degradation_fraction: 0.05
+  test_selection: prohibited
+matched_protocol:
+  shared_split: true
+  shared_corruption_augmentation: true
+  shared_update_budget: true
+  shared_early_stopping: true
+  shared_metric_implementation: true

@@ -1,0 +1,81 @@
+{
+  "task": "Isolate support moderation and the latent trajectory distribution at a fixed state anchor",
+  "models": {
+    "support_blind": "ChannelStateKine with only availability_factors replaced by a(q) and c(q), equivalent to r=1",
+    "anchor_student_t": "Identical state anchor, history GRU and support-dependent report-scale construction, with a single Student-t component and no latent encoder or decoder"
+  },
+  "training_seed": 17,
+  "training_runs_per_model": 1,
+  "training_updates": 10000,
+  "training_windows": 100000,
+  "validation_windows": 4096,
+  "test_windows": 4096,
+  "batch_size": 256,
+  "optimizer": "AdamW",
+  "learning_rate": 0.0003,
+  "weight_decay": 0.0001,
+  "selection": "Minimum clean-validation horizon-wise marginal Energy Score, evaluated after each pass and the final update",
+  "prediction_samples": 128,
+  "fixed": [
+    "window cache",
+    "split membership",
+    "subset permutations",
+    "training corruption",
+    "testing corruption",
+    "ADE",
+    "last-valid-horizon FDE",
+    "stacked-trajectory finite-ensemble ES",
+    "marginal NLL"
+  ],
+  "additional_metrics": [
+    "window-mean empirical coordinate coverage at 50%, 80%, 95%",
+    "window-mean coordinate interval width at 50%, 80%, 95%",
+    "coordinate-specific coverage",
+    "observation support",
+    "motion disagreement"
+  ],
+  "comparison": "Full and existing ablation checkpoints are re-evaluated without training, preserving the original sampling seeds and batch order",
+  "compute": "Remote physical RTX PRO 5000 devices 0 and 1, one run per idle device",
+  "verification": "User requested remote-only execution. Each new model completed 20 training updates and all four evaluation suites before the formal run. Smoke results are excluded from paper evidence.",
+  "authoritative_main_results": {
+    "Constant velocity": "icassp2027_matched/constant_velocity_elapsed",
+    "Adaptive filter": "icassp2027_matched/adaptive_filter",
+    "Student-t CVAE": "literature_expansion_20260918/student_t_matched_10k",
+    "GRU-CVAE": "literature_expansion_20260918/gru_cvae_matched_10k",
+    "SocialVAE": "literature_expansion_20260918/socialvae_split_isolated_10k",
+    "t3VAE": "literature_expansion_20260918/t3vae_extended",
+    "SeNeVA": "literature_expansion_20260918/seneva_matched_10k",
+    "TARFVAE": "literature_expansion_20260918/tarfvae_matched_10k",
+    "K2VAE": "literature_expansion_20260918/k2vae_upstream_identity_10k",
+    "COFE": "literature_expansion_20260918/cofe_matched_10k",
+    "KineVAE": "icassp2027_matched/full"
+  },
+  "socialvae_correction": {
+    "run": "research/artifacts/literature_expansion_20260918/socialvae_split_isolated_10k",
+    "replaces": "research/artifacts/literature_expansion_20260918/socialvae_matched_10k",
+    "changes": [
+      "Neighbor candidates are restricted to the target split before top-k retrieval",
+      "Invalid future target queries exclude all neighbors"
+    ],
+    "source_hashes": {
+      "scripts/social_neighbors.py": "5f23cb13b66c9d0da93a2044ef17e73ffa613e2ef77ce5af61e311bdde9f6e59"
+    },
+    "training_updates": 10000,
+    "validation_selection": "clean horizon-wise marginal Energy Score",
+    "coordinate_scale_m": 1000
+  },
+  "constant_velocity_correction": {
+    "run": "research/artifacts/icassp2027_matched/constant_velocity_elapsed",
+    "replaces": "research/artifacts/icassp2027_matched/constant_velocity",
+    "change": "Propagate each last-valid position to the forecast cutoff with the last-valid velocity before adding query offsets",
+    "training_steps": 0,
+    "smoke": "research/artifacts/icassp2027_matched/constant_velocity_elapsed_smoke"
+  },
+  "data_scope": {
+    "author_supplied_description": "January 2020 AIS",
+    "provider": "not supplied",
+    "geographic_identity": "not supplied",
+    "history_masking": "Post-normalization value masking retains the clean terminal coordinate reference and all timestamps",
+    "time_jitter": "Perturb history timestamps, sort and recompute intervals, assign the final reordered state to the original forecast cutoff, and retain query offsets and targets"
+  }
+}

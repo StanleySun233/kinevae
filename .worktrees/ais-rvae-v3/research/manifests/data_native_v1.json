@@ -1,0 +1,229 @@
+{
+  "cache_sha256": "31f83110e3285654a9ca60cb910768128e233233232a8c315d4b4a557db321c1",
+  "deduplicated_points": 0,
+  "invalid_values": 0,
+  "point_features": [
+    "lon_deg",
+    "lat_deg",
+    "sog_kn",
+    "cog_sin",
+    "cog_cos",
+    "heading_sin",
+    "heading_cos"
+  ],
+  "raw_files": [
+    {
+      "bytes": 76303057,
+      "name": "20200101.json",
+      "sha256": "123931d95b0c07aa6131ef6de88236458c981cb2cdc1b722e93ab1f8c0a367b7"
+    },
+    {
+      "bytes": 80127660,
+      "name": "20200102.json",
+      "sha256": "4dc57a18221af04e596b9e4aa8d91c5b934a80c80798f52ffea1cc712ce135d8"
+    },
+    {
+      "bytes": 73425837,
+      "name": "20200103.json",
+      "sha256": "56394273dc74d6ceb2fa01134341e76bbb6f4b28d37519bc000dcc9aa6881ed9"
+    },
+    {
+      "bytes": 75426212,
+      "name": "20200104.json",
+      "sha256": "14a786d04ed989fc08e27e3e6d0ca77d81e23775d56a9a82a3b10588a6ae8752"
+    },
+    {
+      "bytes": 76776844,
+      "name": "20200105.json",
+      "sha256": "090bc6834436fd6955f5e91e274c495c93301cefd86146b716da21f1001391cc"
+    },
+    {
+      "bytes": 73623396,
+      "name": "20200106.json",
+      "sha256": "9d85b883c6d7b03942827e63fd782d92f5e773ab81b64c5a534eb3483f134af6"
+    },
+    {
+      "bytes": 78140239,
+      "name": "20200107.json",
+      "sha256": "e7c18e13124b63a12e1cd447a188e88d6f8fb29b3c46c8061b338110edbb82d8"
+    },
+    {
+      "bytes": 79800058,
+      "name": "20200108.json",
+      "sha256": "5ec65a4a3b78e33993d4e22c2b2eef8e10199f016445be6c483da269c96f38c4"
+    },
+    {
+      "bytes": 77725336,
+      "name": "20200109.json",
+      "sha256": "209d8aad32a6522e20f88a9f64577157304ba0a0d8dfdbdade7fde9844bb823f"
+    },
+    {
+      "bytes": 73643343,
+      "name": "20200110.json",
+      "sha256": "fc509b2e36247ae77bac4a7944c7c4862c9d5509d1f224a3ff66bb159de94cff"
+    },
+    {
+      "bytes": 65053926,
+      "name": "20200111.json",
+      "sha256": "ef3eeae7d6b842b2cd2d78ac408d93a806d625bfc24b212b835a2d0f54b20325"
+    },
+    {
+      "bytes": 70276945,
+      "name": "20200112.json",
+      "sha256": "acebf74c0c181535ff74b1f688e1ce77b0813988c060e06c42b61770c7bf9bc8"
+    },
+    {
+      "bytes": 68519582,
+      "name": "20200113.json",
+      "sha256": "923bf43b5d675c8bff5ec79aff67ccd6de89d3a7728beabfd7cb879ac54a7e17"
+    },
+    {
+      "bytes": 74774940,
+      "name": "20200114.json",
+      "sha256": "7f9315b1ba74ebdb0b25c0f32e301d3a6d5074117a75bf4ec9a08a3152b009d1"
+    },
+    {
+      "bytes": 73810397,
+      "name": "20200115.json",
+      "sha256": "0c48ff3cc7f2275872cae86fede0a1fc9460e8247d28041b559080e12589de96"
+    },
+    {
+      "bytes": 68153196,
+      "name": "20200116.json",
+      "sha256": "6a4cb147674f0a27f387cca737bb7af3d4c0b2b26c93acd70de3ff4caf208be9"
+    },
+    {
+      "bytes": 72324847,
+      "name": "20200117.json",
+      "sha256": "6cc910fb847fb5036d85a521f907b341355d354a1394c5dbd534909c9fe4417d"
+    },
+    {
+      "bytes": 74786472,
+      "name": "20200118.json",
+      "sha256": "b15bfdefcadc229f862308c7ec9ecd9a49c954d0608b2aceb85b33242fb4fbd2"
+    },
+    {
+      "bytes": 74611928,
+      "name": "20200119.json",
+      "sha256": "bde58be26651fb75015d92fd8f06dc30cf102943d7972aae981708b8364945b0"
+    },
+    {
+      "bytes": 59488872,
+      "name": "20200120.json",
+      "sha256": "fa1489df3e70e72e69b744115a10a291523ef888c48e71effc0d16f3c9139014"
+    },
+    {
+      "bytes": 81844121,
+      "name": "20200121.json",
+      "sha256": "53263cbcaa2ce248c038cc6365d3980791a810939f0e5a49c056291a0504ce5e"
+    },
+    {
+      "bytes": 74280368,
+      "name": "20200122.json",
+      "sha256": "1b29067aaa608698ae961fc34f16306416247510f9371de7f431b11ce434d87a"
+    },
+    {
+      "bytes": 62495734,
+      "name": "20200123.json",
+      "sha256": "8929e1a20d3e36865b98d2d28248af91d383e83d8377dada3a512c65ba27a016"
+    },
+    {
+      "bytes": 72370349,
+      "name": "20200124.json",
+      "sha256": "bc4db1d35dc4c97344f3ee63fbb64319f7d7b1c27d408baed732cc52857d6bf6"
+    },
+    {
+      "bytes": 70933450,
+      "name": "20200125.json",
+      "sha256": "7a63a6640ffa65efa1b652b56cb7d945d8cc4cfe881de3d163f7f4f5b2db8603"
+    },
+    {
+      "bytes": 74688772,
+      "name": "20200126.json",
+      "sha256": "b4a786bd69b888c98e1fcbab589b1f97b3eacbd8c83b49e892dd928aa8af3001"
+    },
+    {
+      "bytes": 66794624,
+      "name": "20200127.json",
+      "sha256": "0a9fea6e57cabc1ddce6c4d7200ef9a17038d497d50cc098bdc1242082aeb990"
+    },
+    {
+      "bytes": 76211275,
+      "name": "20200128.json",
+      "sha256": "b1a2ab18afc38aefc7828fb5333f842cd079aebc7c3aeebd2b01dd28346d570e"
+    },
+    {
+      "bytes": 77456125,
+      "name": "20200129.json",
+      "sha256": "91a95ae18c2ef3e3bf40b2dfb590b72029de06c2246b54563980ac38977fcc9f"
+    },
+    {
+      "bytes": 77884207,
+      "name": "20200130.json",
+      "sha256": "6cfba1acb4a45e9c17ad14f07b0367b8aeb01d298edb802c54429b8409e23b4d"
+    },
+    {
+      "bytes": 78107193,
+      "name": "20200131.json",
+      "sha256": "1398835b58364cc32d2048d8bff1608d488ab4dbb09ffdefe0fc414c7a47da34"
+    }
+  ],
+  "raw_root": "data/raw",
+  "region_mapping": {
+    "A": 0,
+    "BC": 1,
+    "G": 4,
+    "J": 3,
+    "L": 7,
+    "P": 6,
+    "S": 2,
+    "W": 5
+  },
+  "schema_version": 1,
+  "tensorizer_sha256": "d4d12fd571c096af4b81e02593e769d411a18cb6a819c66cdb07eaa77f1620a4",
+  "tensors": {
+    "lengths": {
+      "dtype": "torch.int32",
+      "shape": [
+        80664
+      ]
+    },
+    "offsets": {
+      "dtype": "torch.int64",
+      "shape": [
+        80665
+      ]
+    },
+    "point_times": {
+      "dtype": "torch.int64",
+      "shape": [
+        24696965
+      ]
+    },
+    "points": {
+      "dtype": "torch.float32",
+      "shape": [
+        24696965,
+        7
+      ]
+    },
+    "track_numeric": {
+      "dtype": "torch.float32",
+      "shape": [
+        80664,
+        7
+      ]
+    },
+    "track_times": {
+      "dtype": "torch.int64",
+      "shape": [
+        80664,
+        2
+      ]
+    }
+  },
+  "timestamp_range": [
+    1577808029,
+    1580486405
+  ]
+}

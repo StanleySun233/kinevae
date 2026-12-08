@@ -1,0 +1,31 @@
+task: Attribute KineVAE gains to individual components and separate latent sampling from the KL mean penalty
+cache: data/processed/windows_60x30_v1.pt
+output: research/artifacts/kine_component_ablation
+formal:
+  steps: 10000
+  train_windows: 100000
+  validation_windows: 4096
+  test_windows: 4096
+  samples: 128
+smoke:
+  steps: 20
+  train_windows: 1024
+  validation_windows: 128
+  test_windows: 128
+  samples: 8
+variants: [full, wo_anchor, wo_latent, wo_likelihood, wo_pair, base_kl, anchor_only, likelihood_only, wo_consensus, wo_diversity]
+fixed: [data_subsets, corruption, initialization_seed, optimizer, training_steps, validation_selection, evaluation]
+training_runs_per_variant: 1
+selection: validation_energy
+metrics: [ADE, FDE, EnergyScore, NLL, CoverageError80, CoverageError95]
+interpretation:
+  wo_anchor: replace recursive state estimate with the last valid value of each observed channel, retaining the centered mixture
+  wo_latent: remove the history-dependent latent scale in both training and prediction
+  wo_likelihood: remove q-dependent likelihood floor and multiplier, retaining a learned heteroscedastic head and constant floor
+  wo_pair: remove paired prior KL while preserving corrupted reconstruction data
+  base_kl: preserve scaled recognition sampling but use unscaled prior-posterior KL as an attribution control, not an unchanged ELBO
+  anchor_only: remove latent conditioning, likelihood conditioning, and paired prior KL
+  likelihood_only: retain anchor and likelihood conditioning, remove latent conditioning and paired prior KL
+  wo_consensus: remove the learned prior-centroid trajectory correction while retaining state anchoring and component diversity
+  wo_diversity: retain the learned prior-centroid trajectory correction but collapse latent trajectory components before likelihood sampling
+completion: all variants complete at the registered budget with matched evaluation and per-window metrics

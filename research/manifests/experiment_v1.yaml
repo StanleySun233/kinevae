@@ -1,0 +1,36 @@
+schema_version: 1
+scene: icassp_ais_rvae_v1
+data:
+  cache: data/processed/windows_60x30_v1.pt
+  train_windows: 100000
+  validation_windows: 4096
+  test_windows: 4096
+  selection_seed: 20260918
+training:
+  fixed_seed: 17
+  repeated_runs: false
+  seed_role: reproducibility_only
+  maximum_steps: 1000
+  maximum_epochs: 100
+  validation_samples: 128
+  maximum_validation_batches: 16
+  batch_size: 256
+  workers: 4
+evaluation:
+  predictive_samples: 128
+  convergence_samples: 512
+  bootstrap_replicates: 10000
+models:
+  local: [constant_velocity, adaptive_filter, gru, gru_cvae, student_t, generic_gate, oracle_quality, ais_rvae_no_cf, ais_rvae_diagonal, ais_rvae]
+  recent: [natra, k2vae, mv_kalman_gru]
+experiments:
+  - id: common_protocol
+    split: test
+  - id: unseen_corruption
+    split: test
+  - id: natural_regimes
+    split: test
+  - id: temporal_region_transfer
+    split: test
+  - id: mechanism_efficiency
+    split: test

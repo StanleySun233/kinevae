@@ -1,0 +1,30 @@
+{
+  "method": "COFE",
+  "reference": "Zhou et al., IJCAI 2026, pp. 5404-5412",
+  "doi": "10.24963/ijcai.2026/602",
+  "official_repository": "https://github.com/polars8948/COFE",
+  "upstream_commit": "a53409aa6d97c65b5b36b7f6b27fc5fbdb5e3df1",
+  "license": "MIT",
+  "implementation": "official COFEVAE core and auxiliary Transformer; original reconstruction, predictive density, latent KL, sparsity and separation losses",
+  "adaptations": {
+    "history_steps": 60,
+    "future_steps": 30,
+    "patch_length": 10,
+    "coordinate_unit_m": 1000,
+    "input_channels": "east and north positions",
+    "missing_observations": "causal forward fill",
+    "invalid_future_targets": "excluded from supervised losses",
+    "dependencies": "two einops reshape operations replaced with equivalent torch flatten/reshape; unused imports deferred",
+    "upstream_mechanisms": "latent transitions, reversible normalization, sparsity and separation formulas unchanged",
+    "forecast_distribution": "20 decoder Gaussian components, allocated to 128 draws using the official sample schedule; unequal final allocation represented in mixture weights",
+    "density": "Gaussian mixture with official decoder means and scales in meters"
+  },
+  "training_windows": 100000,
+  "validation_windows": 4096,
+  "test_windows": 4096,
+  "updates": 1000,
+  "predictive_samples": 128,
+  "checkpoint_selection": "validation energy score",
+  "test_command": "OMP_NUM_THREADS=4 conda run -n mvae python -m pytest -o pythonpath=.worktrees/ais-rvae-v3/src tests/baselines/test_literature_adapters.py -q",
+  "formal_results": "research/artifacts/literature_expansion_20260918/cofe/summary.json"
+}

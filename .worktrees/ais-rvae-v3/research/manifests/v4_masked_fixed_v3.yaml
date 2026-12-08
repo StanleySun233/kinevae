@@ -1,0 +1,71 @@
+schema_version: 1
+scene: icassp_ais_rvae_v4_masked_fixed_v3
+parent_scene: icassp_ais_rvae_v3
+method: mask_conditioned_adaptive_anchor_residual_vae_fixed_protocol
+artifacts:
+  root: research/artifacts/icassp_ais_rvae_v4_masked_fixed_v3
+  required: [status.json, lineage.json, training.json, result.json, gpu.csv]
+data:
+  cache: data/processed/windows_60x30_v1.pt
+  canonical_cache: /mnt/hdd1/HOME_DIR/sijin/workspace/mvae/data/processed/windows_60x30_v1.pt
+  cache_sha256: 854f8ad24082d37676d482b84e9f13bd09100c311b71a8e7dcb7b3df741b2fe6
+  tensor_cache_only: true
+  raw_json_scan: prohibited
+  fixed_subsets: true
+  selection_seed: 20260918
+  train_windows: 100000
+  validation_windows: 4096
+  test_windows: 4096
+model:
+  history_dim: 128
+  latent_dim: 16
+  horizon: 30
+  filter_hidden_size: 64
+  acceleration_scale_m_per_s2: 0.0005673074047081172
+training:
+  optimizer: AdamW
+  batch_size: 256
+  maximum_steps: 1000
+  maximum_epochs: 100
+  validation_samples: 128
+  maximum_validation_batches: 16
+  workers: 4
+  seed: 17
+  seed_role: lineage_and_replay_only
+  training_runs_per_model_per_condition: 1
+  repeated_training_runs: false
+  multi_seed_means_or_standard_deviations: prohibited
+models:
+  first_stage: [adaptive_residual_masked]
+  evaluation_controls:
+    learned: []
+    nonlearned: [adaptive_filter]
+experiments:
+  - id: masked_fixed_v3
+    kind: formal
+    split: test
+  - id: masked_fixed_v3_smoke
+    kind: engineering_smoke
+    split: test
+    settings:
+      maximum_steps: 20
+      train_windows: 4096
+      validation_windows: 1024
+      test_windows: 1024
+evaluation:
+  predictive_samples: 128
+  prediction_seed: 20260916
+  bootstrap_replicates: 10000
+  experiments:
+    - id: masked_fixed_v3
+      kind: formal
+      source_experiments: [masked_fixed_v3]
+  blocks:
+    common_protocol:
+      conditions: [clean, position_10m, position_30m, sog_0.5kn, sog_1kn, cog_5deg, cog_10deg, timestamp_1s, timestamp_3s, random_dropout_0.1, random_dropout_0.2, block_dropout_0.1, block_dropout_0.2, joint_10m_0.257222mps_rho0.6, joint_30m_0.514444mps_rho0.6]
+    unseen_corruption:
+      conditions: [position_60m, position_100m, sog_2kn, sog_4kn, cog_20deg, cog_40deg, timestamp_5s, timestamp_10s, random_dropout_0.3, random_dropout_0.5, block_dropout_0.3, block_dropout_0.5, joint_60m_1.02889mps_rho0, joint_60m_1.02889mps_rho0.3, joint_60m_1.02889mps_rho0.6, joint_60m_1.02889mps_rho0.8, joint_100m_2.05778mps_rho0, joint_100m_2.05778mps_rho0.3, joint_100m_2.05778mps_rho0.6, joint_100m_2.05778mps_rho0.8]
+    natural_regimes:
+      conditions: [observed_gap, missing_channel, low_speed, turning]
+    temporal_region_slices:
+      conditions: [temporal_all, region_0, region_1, region_2, region_3, region_4, region_5, region_6, region_7]
