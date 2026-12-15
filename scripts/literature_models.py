@@ -5,6 +5,7 @@ import torch
 from torch import nn
 
 from ais_rvae.contracts import Prediction
+from experiment_data import social_cache
 from social_neighbors import SynchronizedNeighborIndex
 
 
@@ -30,8 +31,7 @@ class SocialVAEAdapter(nn.Module):
 
     def _neighbor_index(self):
         if self.neighbor_index is None:
-            native = torch.load(ROOT / "data/processed/ais_native_v1.pt", map_location="cpu", mmap=True, weights_only=False)
-            self.neighbor_index = SynchronizedNeighborIndex(native)
+            self.neighbor_index = SynchronizedNeighborIndex(social_cache())
         return self.neighbor_index
 
     def inputs(self, batch, include_future=False):

@@ -9,7 +9,6 @@ requires-python = ">=3.11"
 dependencies = [
     "numpy>=2.4",
     "PyYAML>=6.0",
-    "scipy>=1.17",
     "torch>=2.8",
 ]
 
@@ -18,7 +17,3 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
-
-[tool.pytest.ini_options]
-pythonpath = ["src"]
-testpaths = ["tests"]

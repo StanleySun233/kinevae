@@ -5,11 +5,6 @@ from kine_channel_state import ChannelStateKine
 from ais_rvae.contracts import Prediction
 
 
-class SupportBlindKine(ChannelStateKine):
-    def availability_factors(self, batch, q):
-        return self.latent_temperature_factor(q), self.innovation_calibration_factor(q)
-
-
 class AnchorStudentT(ChannelStateKine):
     def __init__(self):
         super().__init__('wo_pair')

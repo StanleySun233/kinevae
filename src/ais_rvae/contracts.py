@@ -96,11 +96,13 @@ class Prediction:
     component_means: torch.Tensor
     samples: torch.Tensor
     likelihood_scale: torch.Tensor | None = None
+    component_logits: torch.Tensor | None = None
     filter_output: FilterOutput | None = None
     motion_loc: torch.Tensor | None = None
     motion_scale: torch.Tensor | None = None
     state_samples: torch.Tensor | None = None
     likelihood_family: str = "gaussian"
+    likelihood_degrees_of_freedom: float | torch.Tensor = 3.0
 
     def __post_init__(self) -> None:
         _require_shape("component means", self.component_means, 4, 2)
@@ -109,8 +111,19 @@ class Prediction:
             raise ValueError("component means and samples must share the batch dimension")
         if self.component_means.shape[2] != self.samples.shape[2]:
             raise ValueError("component means and samples must share the horizon")
+        if (
+            self.component_logits is not None
+            and self.component_logits.shape != self.component_means.shape[:2]
+        ):
+            raise ValueError("component logits must match batch and component dimensions")
         if self.likelihood_family not in {"gaussian", "student_t"}:
             raise ValueError("unsupported likelihood family")
+        degrees_of_freedom = self.likelihood_degrees_of_freedom
+        if isinstance(degrees_of_freedom, torch.Tensor):
+            if not torch.isfinite(degrees_of_freedom).all() or not (degrees_of_freedom > 0).all():
+                raise ValueError("likelihood degrees of freedom must be positive")
+        elif degrees_of_freedom <= 0:
+            raise ValueError("likelihood degrees of freedom must be positive")
 
     @property
     def component_mean(self) -> torch.Tensor:
@@ -119,3 +132,9 @@ class Prediction:
     @property
     def predictive_samples(self) -> torch.Tensor:
         return self.samples
+
+    def predictive_mean(self) -> torch.Tensor:
+        if self.component_logits is None:
+            return self.component_means.mean(dim=1)
+        weights = torch.softmax(self.component_logits, dim=-1)
+        return (weights[..., None, None] * self.component_means).sum(dim=1)

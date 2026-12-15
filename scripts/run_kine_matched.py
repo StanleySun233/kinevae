@@ -8,13 +8,13 @@ from pathlib import Path
 import torch
 import yaml
 
-from kine_matched import AnchorStudentT, SupportBlindKine, interval_scores, observation_support
+from kine_matched import AnchorStudentT, interval_scores, observation_support
 from kine_channel_state import ChannelStateKine
 from kine_ablation import ROOT
-from run_literature_baselines import load_split, TensorBatches, suites, PROTOCOL_ROOT
+from run_literature_baselines import load_split, TensorBatches, suites, PROTOCOL_ROOT, DATA
 from ais_rvae.evaluation.conditions import apply_condition, natural_regime_mask, select_batch
 from ais_rvae.evaluation.runner import prediction_scores
-from ais_rvae.runtime.devices import GPUMonitor, observe_gpus, select_device_row, verify_cuda_device
+from experiment_device import monitor_device, select_device
 from ais_rvae.runtime.trainer import _validate
 
 
@@ -61,17 +61,20 @@ def evaluate(model, data, samples, output, pilot, log):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--model', choices=('support_blind', 'anchor_student_t', 'full', 'no_response', 'student_t'), required=True)
-    parser.add_argument('--device', type=int, choices=(0, 1), required=True)
+    parser.add_argument('--model', choices=('full', 'anchor_student_t'), default='full')
+    parser.add_argument('--device', default="0")
     parser.add_argument('--smoke', action='store_true')
     parser.add_argument('--checkpoint', type=Path)
+    parser.add_argument('--validation-only', action='store_true')
+    parser.add_argument('--output', type=Path)
     args = parser.parse_args()
+    if args.validation_only and args.checkpoint is None:
+        parser.error('--validation-only requires --checkpoint')
     torch.set_num_threads(4)
-    physical = select_device_row(observe_gpus(), (args.device,))
-    device = torch.device(f'cuda:{verify_cuda_device(physical)}')
+    device, physical = select_device(args.device)
     settings = {'steps': 20, 'train_windows': 1024, 'validation_windows': 128, 'test_windows': 128, 'samples': 8} if args.smoke else {
         'steps': 10000, 'train_windows': 100000, 'validation_windows': 4096, 'test_windows': 4096, 'samples': 128}
-    output = ROOT / 'research/artifacts/icassp2027_matched' / (args.model + ('_smoke' if args.smoke else ''))
+    output = args.output or ROOT / 'runs' / 'model' / (args.model + ('_smoke' if args.smoke else ''))
     output.mkdir(parents=True, exist_ok=False)
     started = time.monotonic()
     def log(phase, **values):
@@ -88,20 +91,13 @@ def main():
     (output / 'lineage.json').write_text(json.dumps(lineage, indent=2))
     (output / 'status.json').write_text(json.dumps({'status': 'running'}))
     try:
-        with GPUMonitor(output / 'gpu.csv', physical):
-            cache = torch.load(ROOT / 'data/processed/windows_60x30_v1.pt', mmap=True, weights_only=False)
+        with monitor_device(output / 'gpu.csv', physical):
+            cache = DATA
             train = load_split(cache, 0, settings['train_windows'], device, log, augment=True) if args.checkpoint is None else None
-            validation = load_split(cache, 1, settings['validation_windows'], device, log)
+            if args.checkpoint is None or args.validation_only:
+                validation = load_split(cache, 1, settings['validation_windows'], device, log)
             torch.manual_seed(17)
-            if args.model == 'support_blind':
-                model = SupportBlindKine('wo_pair')
-            elif args.model == 'anchor_student_t':
-                model = AnchorStudentT()
-            elif args.model == 'student_t':
-                from literature_models import build_literature_model
-                model = build_literature_model('student_t')
-            else:
-                model = ChannelStateKine('anchor_only' if args.model == 'no_response' else 'wo_pair')
+            model = AnchorStudentT() if args.model == 'anchor_student_t' else ChannelStateKine('wo_pair')
             model.to(device)
             lineage['parameters'] = sum(p.numel() for p in model.parameters())
             if args.checkpoint is not None:
@@ -109,6 +105,16 @@ def main():
                 lineage['checkpoint_sha256'] = hashlib.sha256(args.checkpoint.read_bytes()).hexdigest()
                 lineage['training_steps'] = 0
                 best = None
+                if args.validation_only:
+                    best, ade = _validate(model, TensorBatches(validation), device, settings['samples'], None)
+                    log('validation', energy_score=best, ade=ade)
+                    (output / 'lineage.json').write_text(json.dumps(lineage, indent=2))
+                    (output / 'summary.json').write_text(json.dumps({
+                        'status': 'completed', 'lineage': lineage, 'validation_energy': best, 'validation_ade': ade,
+                    }, indent=2))
+                    (output / 'status.json').write_text(json.dumps({'status': 'completed'}))
+                    log('completed')
+                    return
             else:
                 optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=1e-4)
                 best, step = float('inf'), 0

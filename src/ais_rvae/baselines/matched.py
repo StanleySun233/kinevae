@@ -8,7 +8,6 @@ from torch import nn
 from torch.distributions import StudentT
 
 from ais_rvae.contracts import ModelBatch, Prediction
-from ais_rvae.models.ais_rvae import AISRVAE
 from ais_rvae.models.motion_cvae import MotionCVAE
 
 
@@ -105,34 +104,20 @@ class RawMotionPredictor(nn.Module):
         else:
             per_coordinate = 0.5 * ((batch.targets - mean) / scale).square()
             per_coordinate = per_coordinate + torch.log(scale) + 0.5 * math.log(2 * math.pi)
-        predictive = per_coordinate.sum(dim=-1)[batch.target_mask].mean()
-        return {"total": predictive + 0.1 * latent_kl, "predictive": predictive, "latent_kl": latent_kl}
+        per_step = per_coordinate.sum(dim=-1)
+        per_sample = per_step.sum(dim=1) / batch.target_mask.sum(dim=1).clamp_min(1)
+        predictive = per_step[batch.target_mask].mean()
+        return {
+            "total": predictive + 0.1 * latent_kl,
+            "predictive": predictive,
+            "latent_kl": latent_kl,
+            "per_sample": per_sample,
+        }
 
 
 def build_model(name: str, config: ModelConfig) -> nn.Module:
-    if name == "gru":
-        return RawMotionPredictor(config, variational=False)
     if name == "gru_cvae":
         return RawMotionPredictor(config, variational=True)
     if name == "student_t":
         return RawMotionPredictor(config, variational=True, likelihood_family="student_t")
-    if name == "generic_gate":
-        return RawMotionPredictor(config, variational=True, generic_gate=True)
-    common = {
-        "history_dim": config.history_dim,
-        "latent_dim": config.latent_dim,
-        "horizon": config.horizon,
-        "filter_hidden_size": config.filter_hidden_size,
-        "acceleration_scale": config.acceleration_scale,
-    }
-    if name == "oracle_quality":
-        return AISRVAE(**common, oracle_quality=True)
-    if name == "ais_rvae_no_supervision":
-        return AISRVAE(**common, quality_weight=0.0)
-    if name == "ais_rvae_no_cf":
-        return AISRVAE(**common, counterfactual_weight=0.0)
-    if name == "ais_rvae":
-        return AISRVAE(**common)
-    if name == "ais_rvae_diagonal":
-        return AISRVAE(**common, full_measurement_covariance=False)
     raise ValueError(f"unknown model: {name}")

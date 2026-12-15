@@ -1,0 +1,10 @@
+{
+  "student_t": {"learning_rate": 0.0003, "coordinate_scale": 1.0, "gradient_clip": 0.0},
+  "gru_cvae": {"learning_rate": 0.0003, "coordinate_scale": 1.0, "gradient_clip": 0.0},
+  "socialvae": {"learning_rate": 0.0003, "coordinate_scale": 1000.0, "gradient_clip": 0.0},
+  "t3vae": {"learning_rate": 0.001, "coordinate_scale": 100.0, "gradient_clip": 0.0},
+  "seneva": {"learning_rate": 0.0003, "coordinate_scale": 10.0, "gradient_clip": 0.0},
+  "tarfvae": {"learning_rate": 0.001, "coordinate_scale": 100.0, "gradient_clip": 0.0},
+  "k2vae": {"learning_rate": 0.001, "coordinate_scale": 1000.0, "gradient_clip": 0.5},
+  "cofe": {"learning_rate": 0.0003, "coordinate_scale": 1000.0, "gradient_clip": 0.0}
+}

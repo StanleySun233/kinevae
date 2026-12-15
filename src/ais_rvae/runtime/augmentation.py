@@ -5,23 +5,31 @@ from dataclasses import replace
 import torch
 
 from ais_rvae.contracts import ModelBatch
-from ais_rvae.data.corruptions import CorruptionSpec, apply_corruption
+from ais_rvae.data.corruptions import (
+    CorruptionSpec,
+    apply_corruption,
+    reanchor_position_corruption,
+)
 
 
 def _spec(example_id: int) -> CorruptionSpec:
-    mode = example_id % 4
+    mode = example_id % 6
     if mode == 0:
         return CorruptionSpec(family="none")
     if mode == 1:
         return CorruptionSpec(family="position", position_sigma_m=30.0)
     if mode == 2:
         return CorruptionSpec(family="sog", sog_sigma_kn=1.0)
-    return CorruptionSpec(
-        family="joint",
-        position_sigma_m=30.0,
-        velocity_sigma_mps=0.514444,
-        rho=0.6,
-    )
+    if mode == 3:
+        return CorruptionSpec(
+            family="joint",
+            position_sigma_m=30.0,
+            velocity_sigma_mps=0.514444,
+            rho=0.6,
+        )
+    if mode == 4:
+        return CorruptionSpec(family="random_dropout", dropout_fraction=0.1)
+    return CorruptionSpec(family="block_dropout", dropout_fraction=0.2)
 
 
 def quality_augmentation(batch: ModelBatch, seed: int) -> ModelBatch:
@@ -31,6 +39,7 @@ def quality_augmentation(batch: ModelBatch, seed: int) -> ModelBatch:
     masks = []
     times = []
     labels = []
+    adjusted_targets = []
     for row, example_id in enumerate(batch.example_ids.tolist()):
         query_offsets = batch.query_offsets
         if query_offsets is not None and query_offsets.ndim == 2:
@@ -45,13 +54,15 @@ def quality_augmentation(batch: ModelBatch, seed: int) -> ModelBatch:
             query_offsets=query_offsets,
         )
         corrupted = apply_corruption(single, _spec(int(example_id)), seed)
-        observations.append(corrupted.observations[0])
-        masks.append(corrupted.observation_mask[0])
-        times.append(corrupted.context_times[0])
+        reanchored = reanchor_position_corruption(single, corrupted, _spec(int(example_id)))
+        observations.append(reanchored.observations[0])
+        masks.append(reanchored.observation_mask[0])
+        times.append(reanchored.context_times[0])
         labels.append(corrupted.quality_labels[0])
+        adjusted_targets.append(reanchored.targets[0])
     return ModelBatch(
         observations=torch.stack(observations),
-        targets=batch.targets,
+        targets=torch.stack(adjusted_targets),
         observation_mask=torch.stack(masks),
         target_mask=batch.target_mask,
         context_times=torch.stack(times),

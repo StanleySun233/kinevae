@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 
 import torch
 
@@ -29,6 +29,35 @@ class CorruptedBatch:
     observation_mask: torch.Tensor
     context_times: torch.Tensor
     quality_labels: torch.Tensor
+
+
+def reanchor_position_corruption(
+    batch: ModelBatch,
+    corrupted: CorruptedBatch,
+    spec: CorruptionSpec,
+) -> ModelBatch:
+    if spec.family not in {"position", "joint"}:
+        return replace(
+            batch,
+            observations=corrupted.observations,
+            observation_mask=corrupted.observation_mask,
+            context_times=corrupted.context_times,
+            quality_labels=corrupted.quality_labels,
+        )
+    valid = corrupted.observation_mask[:, -1, :2].all(dim=-1)
+    offset = corrupted.observations[:, -1, :2]
+    offset = torch.where(valid[:, None], offset, torch.zeros_like(offset))
+    observations = corrupted.observations.clone()
+    observations[..., :2] -= offset[:, None, :]
+    targets = batch.targets - offset[:, None, :]
+    return replace(
+        batch,
+        observations=observations,
+        observation_mask=corrupted.observation_mask,
+        context_times=corrupted.context_times,
+        targets=targets,
+        quality_labels=corrupted.quality_labels,
+    )
 
 
 def joint_covariance(

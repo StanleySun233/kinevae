@@ -44,6 +44,8 @@ def mixture_nll(
 ) -> torch.Tensor:
     if component_means.shape[0] != target.shape[0] or component_means.shape[2:] != target.shape[1:]:
         raise ValueError("component means and targets do not align")
+    if component_logits.shape != component_means.shape[:2]:
+        raise ValueError("component logits must match batch and component dimensions")
     log_scale = torch.log(scale)
     standardized = (target[:, None] - component_means) / scale
     log_density = -0.5 * standardized.square() - log_scale - 0.5 * math.log(2 * math.pi)
@@ -59,10 +61,17 @@ def student_t_mixture_nll(
     scale: torch.Tensor,
     target: torch.Tensor,
     mask: torch.Tensor,
-    degrees_of_freedom: float = 3.0,
+    degrees_of_freedom: float | torch.Tensor = 3.0,
 ) -> torch.Tensor:
+    if component_logits.shape != component_means.shape[:2]:
+        raise ValueError("component logits must match batch and component dimensions")
+    distribution_df = (
+        degrees_of_freedom.reshape(-1, 1, 1, 1)
+        if isinstance(degrees_of_freedom, torch.Tensor)
+        else degrees_of_freedom
+    )
     log_density = StudentT(
-        degrees_of_freedom,
+        distribution_df,
         component_means,
         scale,
     ).log_prob(target[:, None]).sum(dim=-1)

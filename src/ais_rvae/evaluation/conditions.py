@@ -6,7 +6,11 @@ from dataclasses import fields, replace
 import torch
 
 from ais_rvae.contracts import ModelBatch
-from ais_rvae.data.corruptions import CorruptionSpec, apply_corruption
+from ais_rvae.data.corruptions import (
+    CorruptionSpec,
+    apply_corruption,
+    reanchor_position_corruption,
+)
 
 
 def _number(value: float) -> str:
@@ -69,13 +73,8 @@ def corruption_conditions(
 
 def apply_condition(batch: ModelBatch, spec: CorruptionSpec, seed: int) -> ModelBatch:
     corrupted = apply_corruption(batch, spec, seed)
-    return replace(
-        batch,
-        observations=corrupted.observations,
-        observation_mask=corrupted.observation_mask,
-        context_times=corrupted.context_times,
-        quality_labels=corrupted.quality_labels,
-    )
+    reanchored = reanchor_position_corruption(batch, corrupted, spec)
+    return replace(reanchored, quality_labels=corrupted.quality_labels)
 
 
 def natural_regime_mask(

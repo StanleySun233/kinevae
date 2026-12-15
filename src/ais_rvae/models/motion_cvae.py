@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 import torch
 from torch import nn
 from torch.distributions import Normal, kl_divergence
@@ -21,7 +23,9 @@ class MotionCVAE(nn.Module):
         self.decoder_initial = nn.Linear(4 + latent_dim + history_dim, history_dim)
         self.decoder_cell = nn.GRUCell(1, history_dim)
         self.velocity_increment = nn.Linear(history_dim, 2)
-        self.raw_likelihood_scale = nn.Parameter(torch.full((horizon, 2), -1.5))
+        self.raw_likelihood_scale = nn.Parameter(
+            torch.full((horizon, 2), math.log(math.expm1(10.0 - 1e-3)))
+        )
 
     def encode_history(self, filtered: FilterOutput) -> torch.Tensor:
         row, column = torch.tril_indices(4, 4, device=filtered.means.device)

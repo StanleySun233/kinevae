@@ -9,9 +9,9 @@ import yaml
 from kine_ablation import ROOT
 from kine_initialization import FirstObservedKine
 from run_kine_matched import evaluate
-from run_literature_baselines import load_split, TensorBatches, PROTOCOL_ROOT
+from run_literature_baselines import load_split, TensorBatches, PROTOCOL_ROOT, DATA
 from ais_rvae.contracts import Prediction
-from ais_rvae.runtime.devices import GPUMonitor, observe_gpus, select_device_row, verify_cuda_device
+from experiment_device import monitor_device, select_device
 from ais_rvae.runtime.trainer import _validate
 
 
@@ -42,16 +42,15 @@ class MotionControl(FirstObservedKine):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--device', type=int, choices=(0, 1), required=True)
+    parser.add_argument('--device', default="0")
     parser.add_argument('--smoke', action='store_true')
     parser.add_argument('--model', choices=('constant_velocity_elapsed', 'adaptive_filter'), required=True)
     args = parser.parse_args()
     torch.set_num_threads(4)
-    physical = select_device_row(observe_gpus(), (args.device,))
-    device = torch.device(f'cuda:{verify_cuda_device(physical)}')
+    device, physical = select_device(args.device)
     count, samples = (128, 8) if args.smoke else (4096, 128)
-    root = ROOT / 'research/artifacts/icassp2027_matched'
-    cache = torch.load(ROOT / 'data/processed/windows_60x30_v1.pt', mmap=True, weights_only=False)
+    root = ROOT / 'runs' / 'comparisons'
+    cache = DATA
     log = lambda phase, **values: print(json.dumps({'phase': phase, **values}), flush=True)
     validation = load_split(cache, 1, count, device, log)
     test = load_split(cache, 2, count, device, log)
@@ -59,7 +58,7 @@ def main():
     for name, raw in ((args.model, args.model == 'constant_velocity_elapsed'),):
         output = root / (name + ('_smoke' if args.smoke else ''))
         output.mkdir(parents=True, exist_ok=False)
-        with GPUMonitor(output / 'gpu.csv', physical):
+        with monitor_device(output / 'gpu.csv', physical):
             candidates = []
             for scale in ((30.0,) if raw else (10.0, 30.0, 100.0)):
                 model = MotionControl(raw, scale).to(device).eval()

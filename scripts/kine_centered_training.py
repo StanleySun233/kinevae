@@ -26,8 +26,6 @@ class CenteredTrainingKine(AvailabilityKine):
         horizons = batch.target_mask.sum(-1)
         predictive = (trajectory_mixture_nll(means,scale,batch.targets,batch.target_mask,self.student_t_df)/horizons).mean()
         latent_kl = (count*kl_divergence(q,p).sum(-1)/horizons).mean()
-        if self.variant == 'base_kl':
-            latent_kl = (count*kl_divergence(posterior,prior).sum(-1)/horizons).mean()
         point_error = torch.linalg.vector_norm(means.mean(1)-batch.targets,dim=-1)[batch.target_mask].mean()
         return {'total':predictive+self.beta*latent_kl+self.point_weight*point_error,
                 'predictive':predictive, 'latent_kl':latent_kl,

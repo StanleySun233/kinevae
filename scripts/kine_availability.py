@@ -1,5 +1,5 @@
 import torch
-from torch.distributions import Normal, StudentT, kl_divergence
+from torch.distributions import StudentT
 
 from kine_initialization import FirstObservedKine
 from ais_rvae.contracts import Prediction
@@ -40,21 +40,3 @@ class AvailabilityKine(FirstObservedKine):
                           likelihood_scale=scale[:, None].expand(-1, samples, -1, -1),
                           motion_loc=prior.loc, motion_scale=prior.scale, state_samples=state_samples,
                           likelihood_family='student_t', likelihood_degrees_of_freedom=self.student_t_df)
-
-    def loss(self, batch, quality_labels=None, paired_batch=None):
-        state, base, representation, a, scale = self.distribution_inputs(batch)
-        prior = self.prior(representation)
-        posterior = self.recognition(representation, batch.targets - base, batch.target_mask)
-        p = Normal(prior.loc, prior.scale * a[:, None])
-        q = Normal(posterior.loc, posterior.scale * a[:, None])
-        latent = q.rsample()[:, None]
-        mean = base + self.decode(state[:, None], latent, representation, self._query_offsets(batch))[:, 0]
-        nll = -StudentT(self.student_t_df, mean, scale).log_prob(batch.targets).sum(-1)
-        predictive = nll[batch.target_mask].mean()
-        latent_kl = kl_divergence(q, p).sum(-1).mean()
-        if self.variant == 'base_kl':
-            latent_kl = kl_divergence(posterior, prior).sum(-1).mean()
-        point_error = torch.linalg.vector_norm(mean-batch.targets, dim=-1)[batch.target_mask].mean()
-        return {'total':predictive+self.beta*latent_kl+self.point_weight*point_error,
-                'predictive':predictive, 'latent_kl':latent_kl,
-                'counterfactual':predictive.new_zeros(()), 'point_error':point_error}

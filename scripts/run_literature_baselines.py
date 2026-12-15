@@ -8,18 +8,18 @@ from dataclasses import fields, replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROTOCOL_ROOT = ROOT / ".worktrees/ais-rvae-v3"
+PROTOCOL_ROOT = ROOT
 sys.path.insert(0, str(PROTOCOL_ROOT / "src"))
 
 import torch
 import yaml
 
 from ais_rvae.contracts import ModelBatch
-from ais_rvae.data.dataset import WindowDataset
+from experiment_data import DATA, WindowDataset
 from ais_rvae.evaluation.conditions import apply_condition, corruption_conditions, natural_regime_mask, select_batch
 from ais_rvae.evaluation.runner import prediction_scores
 from ais_rvae.runtime.augmentation import quality_pair
-from ais_rvae.runtime.devices import GPUMonitor, observe_gpus, select_device_row, verify_cuda_device
+from experiment_device import monitor_device, select_device
 from ais_rvae.runtime.runner import collate_model_batch
 from ais_rvae.runtime.trainer import _move_batch, _validate
 from literature_models import build_literature_model
@@ -49,16 +49,16 @@ def merge_batches(batches):
 
 def load_split(cache, split, count, device, log, augment=False):
     dataset = WindowDataset(cache, split=split)
-    generator = torch.Generator().manual_seed(20260918 + split)
-    chosen = torch.randperm(len(dataset), generator=generator)[:count].tolist()
+    if len(dataset) < count:
+        raise ValueError(f"Split {split} has {len(dataset)} windows, expected {count}")
     chunks = []
-    for start in range(0, len(chosen), 256):
-        batch = collate_model_batch([dataset[i] for i in chosen[start:start + 256]])
+    for start in range(0, count, 256):
+        batch = collate_model_batch([dataset[i] for i in range(start, min(start + 256, count))])
         if augment:
             batch = quality_pair(batch, seed=2026001)[0]
         chunks.append(batch)
         if start % 8192 == 0:
-            log("tensor_preparation", split=split, rows=min(start + 256, len(chosen)), total=len(chosen))
+            log("tensor_preparation", split=split, rows=min(start + 256, count), total=count)
     return _move_batch(merge_batches(chunks), device)
 
 
@@ -115,22 +115,19 @@ def evaluate(model, data, samples, output, pilot, log):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", required=True)
-    parser.add_argument("--device", type=int, choices=(0, 1), required=True)
+    configs = json.loads((ROOT / "research/manifests/baselines.json").read_text())
+    parser.add_argument("--model", required=True, choices=configs)
+    parser.add_argument("--device", default="0")
     parser.add_argument("--smoke", action="store_true")
-    parser.add_argument("--steps", type=int, default=1000)
-    parser.add_argument("--tag", default="")
-    parser.add_argument("--coordinate-scale", type=float)
-    parser.add_argument("--learning-rate", type=float, default=3e-4)
-    parser.add_argument("--gradient-clip", type=float, default=0.0)
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--validation-only", action="store_true")
     parser.add_argument("--checkpoint", type=Path)
     args = parser.parse_args()
+    settings = configs[args.model]
     torch.set_num_threads(4)
-    selected = select_device_row(observe_gpus(), (args.device,))
-    device = torch.device(f"cuda:{verify_cuda_device(selected)}")
-    run_name = args.model + ("_" + args.tag if args.tag else "") + ("_smoke" if args.smoke else "")
-    output = ROOT / "research/artifacts/literature_expansion_20260918" / run_name
+    device, selected = select_device(args.device)
+    run_name = args.model + ("_smoke" if args.smoke else "")
+    output = args.output or ROOT / "runs" / "comparisons" / run_name
     output.mkdir(parents=True, exist_ok=False)
     start_time = time.time()
 
@@ -149,13 +146,13 @@ def main():
     if args.model in ('gru_cvae', 'student_t'):
         sources += [PROTOCOL_ROOT / 'src/ais_rvae/baselines/matched.py',
                     PROTOCOL_ROOT / 'src/ais_rvae/models/motion_cvae.py']
-    lineage = {"model": args.model, "code_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(), "source_hashes": {str(p.relative_to(ROOT)): digest(p) for p in sources}, "torch": torch.__version__, "device": selected, "training_steps": 20 if args.smoke else args.steps, "learning_rate": args.learning_rate, "validation_only": args.validation_only, "predictive_samples": 8 if args.smoke else 128, "training_seed": 17, "model_manifest": str(ROOT / "research/manifests" / f"{args.model}_ais.json")}
+    lineage = {"model": args.model, "code_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(), "source_hashes": {str(p.relative_to(ROOT)): digest(p) for p in sources}, "torch": torch.__version__, "device": selected, "training_steps": 20 if args.smoke else 10000, "learning_rate": settings["learning_rate"], "validation_only": args.validation_only, "predictive_samples": 8 if args.smoke else 128, "training_seed": 17, "model_manifest": "research/manifests/baselines.json"}
     (output / "lineage.json").write_text(json.dumps(lineage, indent=2))
-    lineage["gradient_clip"] = args.gradient_clip
+    lineage["gradient_clip"] = settings["gradient_clip"]
     (output / "status.json").write_text(json.dumps({"status": "running"}))
-    with GPUMonitor(output / "gpu.csv", selected):
+    with monitor_device(output / "gpu.csv", selected):
         try:
-            cache = torch.load(ROOT / "data/processed/windows_60x30_v1.pt", mmap=True, weights_only=False)
+            cache = DATA
             train = load_split(cache, 0, 1024 if args.smoke else 100000, device, log, augment=True)
             validation = load_split(cache, 1, 128 if args.smoke else 4096, device, log)
             log("tensor_ready", train_rows=train.batch_size, validation_rows=validation.batch_size)
@@ -163,11 +160,10 @@ def main():
             model = build_literature_model(args.model).to(device)
             if args.model == 'seneva':
                 model.training_budget = lineage['training_steps']
-            if args.coordinate_scale is not None:
-                model.coordinate_scale = args.coordinate_scale
+            model.coordinate_scale = settings["coordinate_scale"]
             lineage["normalization_m"] = model.coordinate_scale
             (output / "lineage.json").write_text(json.dumps(lineage, indent=2))
-            optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate, weight_decay=1e-4)
+            optimizer = torch.optim.AdamW(model.parameters(), lr=settings["learning_rate"], weight_decay=1e-4)
             best_energy = float("inf")
             if args.checkpoint is not None:
                 parent = json.loads((args.checkpoint.parent / "summary.json").read_text())
@@ -187,8 +183,8 @@ def main():
                     if not torch.isfinite(loss):
                         raise FloatingPointError(f"nonfinite loss at {steps}")
                     loss.backward()
-                    if args.gradient_clip > 0:
-                        torch.nn.utils.clip_grad_norm_(model.parameters(), args.gradient_clip)
+                    if settings["gradient_clip"] > 0:
+                        torch.nn.utils.clip_grad_norm_(model.parameters(), settings["gradient_clip"])
                     optimizer.step()
                     steps += 1
                     if steps % 20 == 0:
