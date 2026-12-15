@@ -1,5 +1,0 @@
-/.local/
-/runs/
-/research/vendor/tarfvae_vendor/
-__pycache__/
-*.pyc
